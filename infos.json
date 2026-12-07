@@ -1,11 +1,11 @@
 {
   "name": "melodi_currency",
-  "title": "MELODI Devises & Taux de Change",
-  "version": "1.0.0",
-  "description": "Gestion des devises monétaires, symboles et taux de conversion de change.",
+  "title": "MELODI Devises",
+  "version": "2.0.0",
+  "description": "Gestion autonome des devises monétaires, taux de change et conversions multi-devises avec API REST, hooks et traçabilité d'origine.",
   "author": "BYT3LAB",
   "category": "finance",
-  "icon": "attach_money",
+  "icon": "currency_exchange",
   "depends": [
     "base"
   ],

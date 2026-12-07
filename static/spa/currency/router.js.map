@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["router.ts"],
+  "sourcesContent": ["// @ts-nocheck\nimport { MelodiRouter } from '/static/base/melodiJS/index.js';\n\nconst EmptyView = { template: '<div></div>' };\n\nexport const router = new MelodiRouter({\n  mode: 'hash',\n  routes: [\n    { path: '/', name: 'currency-root', component: EmptyView },\n    { path: '/currencies', name: 'currency-list', component: EmptyView },\n    { path: '/rates', name: 'currency-rates', component: EmptyView },\n    { path: '/converter', name: 'currency-converter', component: EmptyView },\n    { path: '*', name: 'currency-fallback', component: EmptyView },\n  ],\n});\n"],
+  "mappings": "AACA,OAAS,gBAAAA,MAAoB,iCAE7B,MAAMC,EAAY,CAAE,SAAU,aAAc,EAE/BC,EAAS,IAAIF,EAAa,CACrC,KAAM,OACN,OAAQ,CACN,CAAE,KAAM,IAAK,KAAM,gBAAiB,UAAWC,CAAU,EACzD,CAAE,KAAM,cAAe,KAAM,gBAAiB,UAAWA,CAAU,EACnE,CAAE,KAAM,SAAU,KAAM,iBAAkB,UAAWA,CAAU,EAC/D,CAAE,KAAM,aAAc,KAAM,qBAAsB,UAAWA,CAAU,EACvE,CAAE,KAAM,IAAK,KAAM,oBAAqB,UAAWA,CAAU,CAC/D,CACF,CAAC",
+  "names": ["MelodiRouter", "EmptyView", "router"]
+}

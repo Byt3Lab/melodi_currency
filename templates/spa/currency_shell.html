@@ -1,0 +1,82 @@
+<link rel="stylesheet" href="{{ _url('static', {'module': 'melodi_currency', 'path': ['spa', 'currency', 'currency.css']}) }}">
+
+<div class="container-fluid py-3 px-3 px-md-4 melodi-currency-spa">
+  <script type="application/json" id="melodi-currency-i18n">{{ {
+    'title': t('currency.title', 'Devises & Taux de Change'),
+    'subtitle': t('currency.subtitle', 'Module autonome de gestion des devises ISO, taux de change et conversions multi-devises.'),
+    'refresh': t('currency.refresh', 'Actualiser'),
+    'seedDefaults': t('currency.seed_defaults', 'Initialiser les devises'),
+    'seedConfirm': t('currency.seed_confirm', 'Charger les devises et taux de référence sans écraser vos données existantes ?'),
+    'seedSuccess': t('currency.seed_success', 'Devises et taux initialisés avec succès.'),
+    'newCurrency': t('currency.new_currency', 'Nouvelle devise'),
+    'newRate': t('currency.new_rate', 'Nouveau taux'),
+    'tabCurrencies': t('currency.tab_currencies', 'Devises'),
+    'tabRates': t('currency.tab_rates', 'Taux de change'),
+    'tabConverter': t('currency.tab_converter', 'Convertisseur'),
+    'kpiCurrencies': t('currency.kpi_currencies', 'Devises'),
+    'kpiActive': t('currency.kpi_active', 'Actives'),
+    'kpiRates': t('currency.kpi_rates', 'Taux définis'),
+    'kpiBase': t('currency.kpi_base', 'Devise de base'),
+    'searchPlaceholder': t('currency.search_placeholder', 'Rechercher par code, nom ou symbole...'),
+    'colCode': t('currency.col_code', 'Code'),
+    'colName': t('currency.col_name', 'Nom'),
+    'colSymbol': t('currency.col_symbol', 'Symbole'),
+    'colDecimals': t('currency.col_decimals', 'Décimales'),
+    'colSource': t('currency.col_source', 'Origine'),
+    'colStatus': t('currency.col_status', 'Statut'),
+    'colActions': t('currency.col_actions', 'Actions'),
+    'colPair': t('currency.col_pair', 'Paire'),
+    'colRate': t('currency.col_rate', 'Taux'),
+    'colUpdated': t('currency.col_updated', 'Mis à jour'),
+    'badgeBase': t('currency.badge_base', 'Base'),
+    'statusActive': t('currency.status_active', 'Actif'),
+    'statusInactive': t('currency.status_inactive', 'Inactif'),
+    'fieldCode': t('currency.field_code', 'Code ISO (3 lettres)'),
+    'fieldName': t('currency.field_name', 'Nom de la devise'),
+    'fieldSymbol': t('currency.field_symbol', 'Symbole'),
+    'fieldDecimals': t('currency.field_decimals', 'Décimales (0-6)'),
+    'fieldPosition': t('currency.field_position', 'Position du symbole'),
+    'posAfter': t('currency.pos_after', 'Après le montant'),
+    'posBefore': t('currency.pos_before', 'Avant le montant'),
+    'fieldIsBase': t('currency.field_is_base', 'Définir comme devise de base'),
+    'fieldActive': t('currency.field_active', 'Actif'),
+    'fieldFrom': t('currency.field_from', 'Devise source'),
+    'fieldTo': t('currency.field_to', 'Devise cible'),
+    'fieldRate': t('currency.field_rate', 'Taux de change'),
+    'fieldAmount': t('currency.field_amount', 'Montant à convertir'),
+    'convertBtn': t('currency.convert_btn', 'Convertir'),
+    'resultLabel': t('currency.result_label', 'Résultat converti'),
+    'edit': t('currency.edit', 'Modifier'),
+    'delete': t('currency.delete', 'Supprimer'),
+    'save': t('currency.save', 'Enregistrer'),
+    'cancel': t('currency.cancel', 'Annuler'),
+    'deleteConfirm': t('currency.delete_confirm', 'Confirmer la suppression définitive ?'),
+    'savedSuccess': t('currency.saved_success', 'Enregistré avec succès.'),
+    'deletedSuccess': t('currency.deleted_success', 'Supprimé avec succès.'),
+    'emptyTitle': t('currency.empty_title', 'Aucune donnée'),
+    'emptyDesc': t('currency.empty_desc', 'Ajoutez une devise ou utilisez le bouton d\'initialisation.')
+  } | tojson }}</script>
+
+  <div id="melodi-currency-app">
+    {# Squelette de chargement serveur (zéro FOUC avant hydratation MelodiJS) #}
+    <div class="ds-card p-3 p-md-4">
+      <div class="d-flex flex-column flex-md-row justify-content-between gap-3 mb-4">
+        <div>
+          <div class="ds-skeleton-line mb-2" style="width: 220px; height: 28px;"></div>
+          <div class="ds-skeleton-line" style="width: 300px; height: 16px;"></div>
+        </div>
+        <div class="ds-skeleton-line" style="width: 180px; height: 40px;"></div>
+      </div>
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3"><div class="ds-skeleton-line" style="height: 76px;"></div></div>
+        <div class="col-6 col-md-3"><div class="ds-skeleton-line" style="height: 76px;"></div></div>
+        <div class="col-6 col-md-3"><div class="ds-skeleton-line" style="height: 76px;"></div></div>
+        <div class="col-6 col-md-3"><div class="ds-skeleton-line" style="height: 76px;"></div></div>
+      </div>
+      <div class="ds-skeleton-line mb-2" style="width: 100%; height: 48px;"></div>
+      <div class="ds-skeleton-line" style="width: 100%; height: 48px;"></div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="{{ _url('static', {'module': 'melodi_currency', 'path': ['spa', 'currency', 'app.js']}) }}"></script>

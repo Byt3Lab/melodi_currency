@@ -1,0 +1,2 @@
+import{MelodiRouter as n}from"/static/base/melodiJS/index.js";const e={template:"<div></div>"},t=new n({mode:"hash",routes:[{path:"/",name:"currency-root",component:e},{path:"/currencies",name:"currency-list",component:e},{path:"/rates",name:"currency-rates",component:e},{path:"/converter",name:"currency-converter",component:e},{path:"*",name:"currency-fallback",component:e}]});export{t as router};
+//# sourceMappingURL=router.js.map

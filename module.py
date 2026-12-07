@@ -1,67 +1,174 @@
 from __future__ import annotations
 
 from typing import Any
-from core.module import ApplicationModule
-from sqlalchemy import select
+
+from core.module import ApplicationModule, Permission
 from modules.melodi_currency.controllers.api import CurrencyAPIController
-from modules.melodi_currency.models.currency_model import CurrencyModel, ExchangeRateModel
+from modules.melodi_currency.controllers.web import CurrencyWebController
+from modules.melodi_currency.services import CurrencyService
 
 
 class CurrencyModule(ApplicationModule):
-    def __init__(self):
+    """Module de base autonome de gestion des devises et taux de change."""
+
+    def __init__(self) -> None:
         super().__init__(name="melodi_currency", router_name="melodi_currency")
+        self.currency_service: CurrencyService | None = None
 
-    async def load(self):
-        # 1. Routes API
-        self.api_router.add_route("/currencies", CurrencyAPIController.list_currencies, methods=["GET"])
-        self.api_router.add_route("/rates", CurrencyAPIController.list_exchange_rates, methods=["GET"])
+    def _get_permissions(self) -> list[Permission]:
+        return [
+            Permission(self, "currency:read", description="Consulter les devises, taux de change et convertir des montants"),
+            Permission(self, "currency:write", description="Créer, modifier et supprimer les devises et taux de change"),
+        ]
 
-        self.api_admin_router.add_route("/currencies", CurrencyAPIController.list_currencies, methods=["GET"])
-        self.api_admin_router.add_route("/currencies", CurrencyAPIController.save_currency, methods=["POST"])
-        self.api_admin_router.add_route("/currencies/delete", CurrencyAPIController.delete_currency, methods=["POST"])
-        self.api_admin_router.add_route("/rates", CurrencyAPIController.list_exchange_rates, methods=["GET"])
-        self.api_admin_router.add_route("/rates", CurrencyAPIController.save_exchange_rate, methods=["POST"])
+    async def run_dev_migrations(self) -> None:
+        from modules.melodi_currency.models import CurrencyModel, ExchangeRateModel
 
-        # 2. Actions Hooks pour communication inter-modules
+        await self.app.db.create_all([CurrencyModel, ExchangeRateModel])
+
+    def _register_actions(self) -> None:
+        self.add_action("currency.list", self.action_list_currencies)
+        self.add_action("currency.get", self.action_get_currency)
+        self.add_action("currency.rates.list", self.action_list_rates)
+        self.add_action("currency.rate.upsert", self.action_upsert_rate)
+        self.add_action("currency.convert", self.action_convert_amount)
+        self.add_action("currency.format", self.action_format_amount)
+        self.add_action("currency.seed", self.action_seed)
+        # Alias rétrocompatibles
         self.add_action("get_currencies_and_rates", self.action_get_currencies_and_rates)
         self.add_action("convert_amount", self.action_convert_amount)
 
-    async def action_get_currencies_and_rates(self, payload: dict | None = None) -> dict[str, Any]:
-        async with self.app.db.get_session() as session:
-            stmt_curr = select(CurrencyModel)
-            res_curr = await session.execute(stmt_curr)
-            currencies = [
-                {"code": c.code, "name": c.name, "symbol": c.symbol}
-                for c in res_curr.scalars().all()
-            ]
+    def _register_routes(self) -> None:
+        for router in (self.api_router, self.api_admin_router):
+            router.add_route("/stats", CurrencyAPIController.stats, methods=["GET"])
+            router.add_route("/currencies", CurrencyAPIController.list_currencies, methods=["GET"])
+            router.add_route("/currencies", CurrencyAPIController.save_currency, methods=["POST"])
+            router.add_route("/currencies/<code>", CurrencyAPIController.get_currency, methods=["GET"])
+            router.add_route("/currencies/<code>", CurrencyAPIController.save_currency, methods=["PUT"])
+            router.add_route("/currencies/<code>", CurrencyAPIController.delete_currency, methods=["DELETE"])
 
-            stmt_rates = select(ExchangeRateModel)
-            res_rates = await session.execute(stmt_rates)
-            rates = [
-                {"from_currency": r.from_currency, "to_currency": r.to_currency, "rate": float(r.rate)}
-                for r in res_rates.scalars().all()
-            ]
+            router.add_route("/rates", CurrencyAPIController.list_rates, methods=["GET"])
+            router.add_route("/rates", CurrencyAPIController.save_rate, methods=["POST"])
+            router.add_route("/rates/<rate_id>", CurrencyAPIController.delete_rate, methods=["DELETE"])
 
-            return {"currencies": currencies, "rates": rates}
+            router.add_route("/convert", CurrencyAPIController.convert, methods=["GET", "POST"])
+            router.add_route("/seed", CurrencyAPIController.seed_defaults, methods=["POST"])
 
-    async def action_convert_amount(self, payload: dict) -> dict[str, Any]:
-        amount = float(payload.get("amount", 0.0))
-        from_curr = payload.get("from_currency")
-        to_curr = payload.get("to_currency")
+        self.admin_router.add_route("", CurrencyWebController.index, methods=["GET"])
+        self.admin_router.add_route("/", CurrencyWebController.index, methods=["GET"])
 
-        if from_curr == to_curr:
-            return {"amount": amount, "rate": 1.0, "converted_amount": amount}
+    def _register_navigation(self) -> None:
+        perm_read = "melodi_currency.currency:read"
+        self.register_navigation(
+            id="melodi_currency_root",
+            label="Devises",
+            icon="name=currency_exchange&fill=white",
+            url="/admin/melodi_currency/#/currencies",
+            priority=32,
+            required_permission=perm_read,
+            children=[
+                {
+                    "id": "melodi_currency_list",
+                    "label": "Devises",
+                    "icon": "name=payments&fill=white",
+                    "url": "/admin/melodi_currency/#/currencies",
+                    "required_permission": perm_read,
+                },
+                {
+                    "id": "melodi_currency_rates",
+                    "label": "Taux de change",
+                    "icon": "name=trending_up&fill=white",
+                    "url": "/admin/melodi_currency/#/rates",
+                    "required_permission": perm_read,
+                },
+                {
+                    "id": "melodi_currency_converter",
+                    "label": "Convertisseur",
+                    "icon": "name=calculate&fill=white",
+                    "url": "/admin/melodi_currency/#/converter",
+                    "required_permission": perm_read,
+                },
+            ],
+        )
 
-        async with self.app.db.get_session() as session:
-            stmt = select(ExchangeRateModel).filter_by(from_currency=from_curr, to_currency=to_curr)
-            res = await session.execute(stmt)
-            rate_obj = res.scalar_one_or_none()
-            rate = float(rate_obj.rate) if rate_obj else 1.0
-            return {
-                "amount": amount,
-                "rate": rate,
-                "converted_amount": round(amount * rate, 4)
-            }
+    async def load(self) -> None:
+        self.permissions = self._get_permissions()
+        self.currency_service = CurrencyService(self)
+
+        if getattr(getattr(self.app, "server", None), "app", None) and self.app.server.app.debug:
+            await self.run_dev_migrations()
+
+        self._register_actions()
+        self._register_routes()
+        self._register_navigation()
+
+    # ─── Handlers d'Actions Inter-Modules ──────────────────────────────────────
+
+    async def action_list_currencies(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        p = payload or {}
+        assert self.currency_service is not None
+        return await self.currency_service.list_currencies(
+            search=p.get("search"),
+            active_only=bool(p.get("active_only", False)),
+            source_module=p.get("source_module"),
+            codes=p.get("codes"),
+            limit=p.get("limit"),
+            offset=p.get("offset"),
+        )
+
+    async def action_get_currency(self, payload: dict[str, Any] | None = None) -> dict[str, Any] | None:
+        p = payload or {}
+        assert self.currency_service is not None
+        code = p.get("code") or p.get("id")
+        if not code:
+            return None
+        try:
+            return await self.currency_service.get_currency(str(code))
+        except Exception:
+            return None
+
+    async def action_list_rates(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        p = payload or {}
+        assert self.currency_service is not None
+        return await self.currency_service.list_rates(
+            from_currency=p.get("from_currency"),
+            to_currency=p.get("to_currency"),
+            source_module=p.get("source_module"),
+            active_only=bool(p.get("active_only", False)),
+            limit=p.get("limit"),
+            offset=p.get("offset"),
+        )
+
+    async def action_upsert_rate(self, payload: dict[str, Any]) -> dict[str, Any]:
+        assert self.currency_service is not None
+        return await self.currency_service.save_rate(payload or {})
+
+    async def action_convert_amount(self, payload: dict[str, Any]) -> dict[str, Any]:
+        p = payload or {}
+        assert self.currency_service is not None
+        return await self.currency_service.convert_amount(
+            p.get("amount", 0),
+            str(p.get("from_currency") or ""),
+            str(p.get("to_currency") or ""),
+        )
+
+    async def action_format_amount(self, payload: dict[str, Any]) -> str:
+        p = payload or {}
+        assert self.currency_service is not None
+        return await self.currency_service.format_amount(
+            p.get("amount", 0),
+            str(p.get("currency_code") or ""),
+        )
+
+    async def action_get_currencies_and_rates(self, payload: dict[str, Any] | None = None) -> dict[str, Any]:
+        assert self.currency_service is not None
+        currs = await self.currency_service.list_currencies(active_only=True, limit=300)
+        rates = await self.currency_service.list_rates(active_only=True, limit=500)
+        return {"currencies": currs["items"], "rates": rates["items"]}
+
+    async def action_seed(self, payload: dict[str, Any] | None = None) -> dict[str, int]:
+        assert self.currency_service is not None
+        return await self.currency_service.seed_defaults()
 
 
 module = CurrencyModule()
