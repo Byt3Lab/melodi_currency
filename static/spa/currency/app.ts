@@ -428,6 +428,8 @@ function mountCurrencySpa() {
     },
   });
 
+  app.use(store);
+  app.use(router);
   app.mount('#melodi-currency-app');
 }
 

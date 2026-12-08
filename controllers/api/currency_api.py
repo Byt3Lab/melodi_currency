@@ -21,7 +21,9 @@ class CurrencyAPIController:
     @staticmethod
     async def _read_json(request: Request) -> dict[str, Any]:
         if hasattr(request, "get_json"):
-            data = await request.get_json()
+            data = request.get_json()
+            if hasattr(data, "__await__"):
+                data = await data
             return data if isinstance(data, dict) else {}
         data = getattr(request, "json", None)
         return data if isinstance(data, dict) else {}
