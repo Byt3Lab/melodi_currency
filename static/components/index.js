@@ -1,0 +1,2 @@
+import{MelodiCurrencySelect as e}from"./melodi-currency-select.js";const o={"melodi-currency-select":e,MelodiCurrencySelect:e};typeof window<"u"&&(window.melodi=window.melodi||{},typeof window.melodi.registerComponents=="function"?window.melodi.registerComponents(o):window.melodi.components=Object.assign(window.melodi.components||{},o));var i=o;export{e as MelodiCurrencySelect,i as default,o as melodiCurrencyComponents};
+//# sourceMappingURL=index.js.map

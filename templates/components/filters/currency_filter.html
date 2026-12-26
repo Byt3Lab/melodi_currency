@@ -1,0 +1,87 @@
+{# Composant Réutilisable Autonome API-First: modules/melodi_currency/templates/components/filters/currency_filter.html #}
+{% set _selected = selected_currency or currency_code or active_currency or '' %}
+{% set _selected_multi = selected_currencies or [] %}
+{% set _param = param_name or 'currency_code' %}
+{% set _label = label if label is defined else 'Devise' %}
+{% set _show_label = show_label if show_label is defined else True %}
+{% set _allow_all = allow_all if allow_all is defined else True %}
+{% set _is_multi = is_multi if is_multi is defined else False %}
+{% set _mode = mode or 'submit' %}
+{% set _filter_id = filter_id or ('curf_' ~ range(10000, 99999) | random) %}
+
+<div class="melodi-currency-filter-component {{ css_class or '' }}"
+     id="{{ _filter_id }}"
+     data-melodi-filter="currency"
+     data-mode="{{ _mode }}"
+     data-param="{{ _param }}"
+     data-allow-all="{{ 'true' if _allow_all else 'false' }}"
+     data-is-multi="{{ 'true' if _is_multi else 'false' }}"
+     data-initial-selected="{{ _selected }}"
+     data-initial-multi='{{ _selected_multi | tojson if _selected_multi else "[]" }}'>
+
+  <melodi-currency-select
+    :model-value="selectedCurrency"
+    :is-multi="{{ 'true' if _is_multi else 'false' }}"
+    :allow-all="{{ 'true' if _allow_all else 'false' }}"
+    :label="'{{ _label }}'"
+    :show-label="{{ 'true' if _show_label else 'false' }}"
+    :searchable="true"
+    @change="onCurrencyChange"
+    @update:model-value="selectedCurrency = $event"
+  ></melodi-currency-select>
+
+  <input type="hidden" name="{{ _param }}" :value="isMulti ? JSON.stringify(selectedCurrency) : selectedCurrency" />
+</div>
+
+<script type="module">
+  import { createApp } from '/static/base/melodiJS/index.js';
+  import { MelodiCurrencySelect } from '/static/melodi_currency/components/melodi-currency-select.js';
+
+  (function initCurrencyFilter() {
+    const el = document.getElementById('{{ _filter_id }}');
+    if (!el || el.__melodi_mounted) return;
+
+    const isMulti = el.dataset.isMulti === 'true';
+    let initialVal = isMulti ? [] : (el.dataset.initialSelected || '');
+    if (isMulti && el.dataset.initialMulti) {
+      try {
+        initialVal = JSON.parse(el.dataset.initialMulti);
+      } catch (e) {
+        initialVal = [];
+      }
+    }
+
+    const app = createApp({
+      delimiters: ['[[', ']]'],
+      components: {
+        'melodi-currency-select': MelodiCurrencySelect,
+      },
+      data() {
+        return {
+          selectedCurrency: initialVal,
+          isMulti: isMulti,
+          mode: el.dataset.mode || 'submit',
+        };
+      },
+      methods: {
+        onCurrencyChange(val) {
+          this.selectedCurrency = val;
+          el.dispatchEvent(new CustomEvent('melodi:currency:change', {
+            bubbles: true,
+            detail: { currency_code: val, value: val }
+          }));
+
+          if (this.mode === 'submit') {
+            const form = el.closest('form');
+            if (form) {
+              form.submit();
+            }
+          }
+        }
+      }
+    });
+
+    app.mount(el);
+    el.__melodi_mounted = true;
+  })();
+</script>

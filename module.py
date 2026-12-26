@@ -3,6 +3,8 @@ from __future__ import annotations
 from typing import Any
 
 from core.module import ApplicationModule, Permission
+from core.utils.url import _url
+from modules.melodi_currency.components import currency_filter_comp
 from modules.melodi_currency.controllers.api import CurrencyAPIController
 from modules.melodi_currency.controllers.web import CurrencyWebController
 from modules.melodi_currency.services import CurrencyService
@@ -91,6 +93,30 @@ class CurrencyModule(ApplicationModule):
             ],
         )
 
+    def _register_components(self) -> None:
+        if getattr(self, "app", None) and getattr(self.app, "component_registry", None):
+            self.register_many_components({
+                "currency_filter": currency_filter_comp,
+                "currency_filter_comp": currency_filter_comp,
+            })
+
+    def _register_assets(self) -> None:
+        def _resolve_url(context: dict[str, Any]) -> str:
+            opts: dict[str, Any] = {"module": "melodi_currency", "path": ["components", "index.js"]}
+            if context.get("app_version"):
+                opts["v"] = context["app_version"]
+            return _url("static", opts)
+
+        self.enqueue_script(
+            "melodi-currency-components",
+            _resolve_url,
+            scope="all",
+            priority=20,
+            deps=("base-components-index",),
+            location="body",
+            type="module",
+        )
+
     async def load(self) -> None:
         self.permissions = self._get_permissions()
         self.currency_service = CurrencyService(self)
@@ -101,6 +127,8 @@ class CurrencyModule(ApplicationModule):
         self._register_actions()
         self._register_routes()
         self._register_navigation()
+        self._register_components()
+        self._register_assets()
 
     # ─── Handlers d'Actions Inter-Modules ──────────────────────────────────────
 

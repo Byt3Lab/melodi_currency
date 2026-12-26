@@ -1,4 +1,4 @@
-import{createApp as o}from"/static/base/melodiJS/index.js";import{store as c}from"./store.js";import{router as i}from"./router.js";function n(){const s=document.getElementById("melodi-currency-i18n");if(!s)return{};try{return JSON.parse(s.textContent||"{}")}catch{return{}}}function b(s,t){const l=window._url;if(typeof l=="function")return l("icons",t?{name:s,fill:t}:{name:s});const a=new URLSearchParams({name:s});return t&&a.set("fill",t),`/static_base_icons?${a.toString()}`}function d(){if(!document.getElementById("melodi-currency-app"))return;const t=n();let l=null;const a=o({store:c,router:i,data(){return{labels:t,modalType:null,editingCode:null,currForm:{code:"",name:"",symbol:"",decimal_places:2,symbol_position:"after",is_base:!1,is_active:!0},rateForm:{from_currency:"EUR",to_currency:"XAF",rate:"655.957",is_active:!0},convForm:{amount:"100",from_currency:"EUR",to_currency:"XAF"}}},template:`
+import{createApp as o}from"/static/base/melodiJS/index.js";import{store as c}from"./store.js";import{router as i}from"./router.js";function n(){const s=document.getElementById("melodi-currency-i18n");if(!s)return{};try{return JSON.parse(s.textContent||"{}")}catch{return{}}}function b(s,t){const a=window._url;if(typeof a=="function")return a("icons",t?{name:s,fill:t}:{name:s});const l=new URLSearchParams({name:s});return t&&l.set("fill",t),`/static_base_icons?${l.toString()}`}function r(){if(!document.getElementById("melodi-currency-app"))return;const t=n();let a=null;const l=o({store:c,router:i,data(){return{labels:t,modalType:null,editingCode:null,currForm:{code:"",name:"",symbol:"",decimal_places:2,symbol_position:"after",is_base:!1,is_active:!0},rateForm:{from_currency:"EUR",to_currency:"XAF",rate:"655.957",is_active:!0},convForm:{amount:"100",from_currency:"EUR",to_currency:"XAF"}}},template:`
       <div>
         <!-- En-t\xEAte Mobile-First -->
         <div class="d-flex flex-column flex-md-row justify-content-between align-items-stretch align-items-md-center gap-3 mb-3">
@@ -141,6 +141,15 @@ import{createApp as o}from"/static/base/melodiJS/index.js";import{store as c}fro
                 </tbody>
               </table>
             </div>
+            <div class="px-3 pb-3">
+              <ds-pagination
+                :page="$store.state.currenciesPage"
+                :per-page="$store.state.currenciesPerPage"
+                :total="$store.state.currenciesTotal"
+                @page-change="onCurrenciesPageChange($event.detail.page)"
+                @per-page-change="onCurrenciesPerPageChange($event.detail.perPage)"
+              ></ds-pagination>
+            </div>
           </div>
         </div>
 
@@ -180,6 +189,15 @@ import{createApp as o}from"/static/base/melodiJS/index.js";import{store as c}fro
                   </tr>
                 </tbody>
               </table>
+            </div>
+            <div class="px-3 pb-3">
+              <ds-pagination
+                :page="$store.state.ratesPage"
+                :per-page="$store.state.ratesPerPage"
+                :total="$store.state.ratesTotal"
+                @page-change="onRatesPageChange($event.detail.page)"
+                @per-page-change="onRatesPerPageChange($event.detail.perPage)"
+              ></ds-pagination>
             </div>
           </div>
         </div>
@@ -292,5 +310,5 @@ import{createApp as o}from"/static/base/melodiJS/index.js";import{store as c}fro
           </div>
         </div>
       </div>
-    `,methods:{icon(e,r){return b(e,r)},setTab(e){this.$store.commit("SET_TAB",e),this.$router.push("/"+e)},onSearch(e){this.$store.commit("SET_SEARCH",e),l&&clearTimeout(l),l=setTimeout(()=>this.$store.dispatch("fetchAll"),250)},openNewModal(){if(this.$store.state.activeTab==="rates"){this.modalType="rate";return}this.editingCode=null,this.currForm={code:"",name:"",symbol:"",decimal_places:2,symbol_position:"after",is_base:!1,is_active:!0},this.modalType="currency"},openEditCurrency(e){this.editingCode=e.code,this.currForm={code:e.code,name:e.name,symbol:e.symbol,decimal_places:e.decimal_places,symbol_position:e.symbol_position||"after",is_base:!!e.is_base,is_active:e.is_active!==!1},this.modalType="currency"},async submitCurrency(){await this.$store.dispatch("saveCurrency",{code:this.editingCode,payload:this.currForm,successMessage:this.labels.savedSuccess})&&(this.modalType=null)},async submitRate(){await this.$store.dispatch("saveRate",{payload:this.rateForm,successMessage:this.labels.savedSuccess})&&(this.modalType=null)},async onDeleteCurrency(e){window.confirm(this.labels.deleteConfirm||"Confirmer ?")&&await this.$store.dispatch("deleteCurrency",{code:e,successMessage:this.labels.deletedSuccess})},async onDeleteRate(e){window.confirm(this.labels.deleteConfirm||"Confirmer ?")&&await this.$store.dispatch("deleteRate",{id:e,successMessage:this.labels.deletedSuccess})},async onConvert(){await this.$store.dispatch("convert",this.convForm)},async onSeed(){window.confirm(this.labels.seedConfirm||"Initialiser ?")&&await this.$store.dispatch("seedDefaults",this.labels.seedSuccess)}},mounted(){const e=(window.location.hash||"").replace(/^#\/?/,"").split("?")[0];["currencies","rates","converter"].includes(e)&&this.$store.commit("SET_TAB",e),this.$store.dispatch("fetchAll")}});a.use(c),a.use(i),a.mount("#melodi-currency-app")}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",d):d();
+    `,methods:{icon(e,d){return b(e,d)},setTab(e){this.$store.commit("SET_TAB",e),this.$router.push("/"+e)},onSearch(e){this.$store.commit("SET_SEARCH",e),a&&clearTimeout(a),a=setTimeout(()=>this.$store.dispatch("fetchCurrencies"),250)},onCurrenciesPageChange(e){this.$store.commit("SET_CURRENCIES_PAGE",e),this.$store.dispatch("fetchCurrencies")},onCurrenciesPerPageChange(e){this.$store.commit("SET_CURRENCIES_PER_PAGE",e),this.$store.dispatch("fetchCurrencies")},onRatesPageChange(e){this.$store.commit("SET_RATES_PAGE",e),this.$store.dispatch("fetchRates")},onRatesPerPageChange(e){this.$store.commit("SET_RATES_PER_PAGE",e),this.$store.dispatch("fetchRates")},openNewModal(){if(this.$store.state.activeTab==="rates"){this.modalType="rate";return}this.editingCode=null,this.currForm={code:"",name:"",symbol:"",decimal_places:2,symbol_position:"after",is_base:!1,is_active:!0},this.modalType="currency"},openEditCurrency(e){this.editingCode=e.code,this.currForm={code:e.code,name:e.name,symbol:e.symbol,decimal_places:e.decimal_places,symbol_position:e.symbol_position||"after",is_base:!!e.is_base,is_active:e.is_active!==!1},this.modalType="currency"},async submitCurrency(){await this.$store.dispatch("saveCurrency",{code:this.editingCode,payload:this.currForm,successMessage:this.labels.savedSuccess})&&(this.modalType=null)},async submitRate(){await this.$store.dispatch("saveRate",{payload:this.rateForm,successMessage:this.labels.savedSuccess})&&(this.modalType=null)},async onDeleteCurrency(e){window.confirm(this.labels.deleteConfirm||"Confirmer ?")&&await this.$store.dispatch("deleteCurrency",{code:e,successMessage:this.labels.deletedSuccess})},async onDeleteRate(e){window.confirm(this.labels.deleteConfirm||"Confirmer ?")&&await this.$store.dispatch("deleteRate",{id:e,successMessage:this.labels.deletedSuccess})},async onConvert(){await this.$store.dispatch("convert",this.convForm)},async onSeed(){window.confirm(this.labels.seedConfirm||"Initialiser ?")&&await this.$store.dispatch("seedDefaults",this.labels.seedSuccess)}},mounted(){const e=(window.location.hash||"").replace(/^#\/?/,"").split("?")[0];["currencies","rates","converter"].includes(e)&&this.$store.commit("SET_TAB",e),this.$store.dispatch("fetchAll")}});l.use(c),l.use(i),l.mount("#melodi-currency-app")}document.readyState==="loading"?document.addEventListener("DOMContentLoaded",r):r();
 //# sourceMappingURL=app.js.map

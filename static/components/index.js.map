@@ -1,0 +1,7 @@
+{
+  "version": 3,
+  "sources": ["index.ts"],
+  "sourcesContent": ["// @ts-nocheck\n/**\n * Registre des composants r\u00E9actifs MelodiJS du module ``melodi_currency``.\n */\nimport { MelodiCurrencySelect } from './melodi-currency-select.js';\n\nexport const melodiCurrencyComponents = {\n  'melodi-currency-select': MelodiCurrencySelect,\n  MelodiCurrencySelect,\n};\n\nif (typeof window !== 'undefined') {\n  window.melodi = window.melodi || {};\n  if (typeof window.melodi.registerComponents === 'function') {\n    window.melodi.registerComponents(melodiCurrencyComponents);\n  } else {\n    window.melodi.components = Object.assign(window.melodi.components || {}, melodiCurrencyComponents);\n  }\n}\n\nexport { MelodiCurrencySelect };\nexport default melodiCurrencyComponents;\n"],
+  "mappings": "AAIA,OAAS,wBAAAA,MAA4B,8BAE9B,MAAMC,EAA2B,CACtC,yBAA0BD,EAC1B,qBAAAA,CACF,EAEI,OAAO,OAAW,MACpB,OAAO,OAAS,OAAO,QAAU,CAAC,EAC9B,OAAO,OAAO,OAAO,oBAAuB,WAC9C,OAAO,OAAO,mBAAmBC,CAAwB,EAEzD,OAAO,OAAO,WAAa,OAAO,OAAO,OAAO,OAAO,YAAc,CAAC,EAAGA,CAAwB,GAKrG,IAAOC,EAAQD",
+  "names": ["MelodiCurrencySelect", "melodiCurrencyComponents", "index_default"]
+}

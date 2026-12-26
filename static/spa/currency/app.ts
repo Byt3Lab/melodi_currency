@@ -201,6 +201,15 @@ function mountCurrencySpa() {
                 </tbody>
               </table>
             </div>
+            <div class="px-3 pb-3">
+              <ds-pagination
+                :page="$store.state.currenciesPage"
+                :per-page="$store.state.currenciesPerPage"
+                :total="$store.state.currenciesTotal"
+                @page-change="onCurrenciesPageChange($event.detail.page)"
+                @per-page-change="onCurrenciesPerPageChange($event.detail.perPage)"
+              ></ds-pagination>
+            </div>
           </div>
         </div>
 
@@ -240,6 +249,15 @@ function mountCurrencySpa() {
                   </tr>
                 </tbody>
               </table>
+            </div>
+            <div class="px-3 pb-3">
+              <ds-pagination
+                :page="$store.state.ratesPage"
+                :per-page="$store.state.ratesPerPage"
+                :total="$store.state.ratesTotal"
+                @page-change="onRatesPageChange($event.detail.page)"
+                @per-page-change="onRatesPerPageChange($event.detail.perPage)"
+              ></ds-pagination>
             </div>
           </div>
         </div>
@@ -364,7 +382,23 @@ function mountCurrencySpa() {
       onSearch(val: string) {
         this.$store.commit('SET_SEARCH', val);
         if (searchTimer) clearTimeout(searchTimer);
-        searchTimer = setTimeout(() => this.$store.dispatch('fetchAll'), 250);
+        searchTimer = setTimeout(() => this.$store.dispatch('fetchCurrencies'), 250);
+      },
+      onCurrenciesPageChange(page: number) {
+        this.$store.commit('SET_CURRENCIES_PAGE', page);
+        this.$store.dispatch('fetchCurrencies');
+      },
+      onCurrenciesPerPageChange(perPage: number) {
+        this.$store.commit('SET_CURRENCIES_PER_PAGE', perPage);
+        this.$store.dispatch('fetchCurrencies');
+      },
+      onRatesPageChange(page: number) {
+        this.$store.commit('SET_RATES_PAGE', page);
+        this.$store.dispatch('fetchRates');
+      },
+      onRatesPerPageChange(perPage: number) {
+        this.$store.commit('SET_RATES_PER_PAGE', perPage);
+        this.$store.dispatch('fetchRates');
       },
       openNewModal() {
         if (this.$store.state.activeTab === 'rates') {
