@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from core.module import ApplicationModule, Permission
+from core.module import ApplicationModule, Perm
 from core.utils.url import _url
 from modules.melodi_currency.components import currency_filter_comp
 from modules.melodi_currency.controllers.api import CurrencyAPIController
@@ -17,11 +17,10 @@ class CurrencyModule(ApplicationModule):
         super().__init__(name="melodi_currency", router_name="melodi_currency")
         self.currency_service: CurrencyService | None = None
 
-    def _get_permissions(self) -> list[Permission]:
-        return [
-            Permission(self, "currency:read", description="Consulter les devises, taux de change et convertir des montants"),
-            Permission(self, "currency:write", description="Créer, modifier et supprimer les devises et taux de change"),
-        ]
+    permissions = [
+        Perm("currency:read", description="Consulter les devises, taux de change et convertir des montants"),
+        Perm("currency:write", description="Créer, modifier et supprimer les devises et taux de change"),
+    ]
 
     async def run_dev_migrations(self) -> None:
         from modules.melodi_currency.models import CurrencyModel, ExchangeRateModel
@@ -118,7 +117,6 @@ class CurrencyModule(ApplicationModule):
         )
 
     async def load(self) -> None:
-        self.permissions = self._get_permissions()
         self.currency_service = CurrencyService(self)
 
         if getattr(getattr(self.app, "server", None), "app", None) and self.app.server.app.debug:
@@ -129,6 +127,12 @@ class CurrencyModule(ApplicationModule):
         self._register_navigation()
         self._register_components()
         self._register_assets()
+
+        # Enregistrement du handler de preset `currency.list`
+        registry = getattr(self.app, "preset_registry", None)
+        if registry is not None:
+            from modules.melodi_currency.services.currency_preset_handler import CurrencyPresetHandler
+            registry.register(CurrencyPresetHandler(self.app))
 
     # ─── Handlers d'Actions Inter-Modules ──────────────────────────────────────
 
