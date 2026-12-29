@@ -9,5 +9,13 @@
   "depends": [
     "base"
   ],
-  "depends_python": []
+  "depends_python": [],
+  "preset_types": [
+    {
+      "preset_type": "currency.list",
+      "schema_version": "1",
+      "label": "Liste des devises (ISO 4217)",
+      "natural_key": ["code"]
+    }
+  ]
 }
